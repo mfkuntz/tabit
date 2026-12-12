@@ -81,6 +81,8 @@ export default defineConfig({
       },
       injectManifest: {
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        // Generated at container start; see docker/runtime-config.sh.
+        globIgnores: ["config.js"],
         globPatterns: [
           "**/*.{js,css,html}",
           // Only the Latin Inter subsets; the rest are runtime-cached.

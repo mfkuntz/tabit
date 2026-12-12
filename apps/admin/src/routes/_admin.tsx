@@ -193,11 +193,13 @@ function ImpersonationScreen({ name }: { name: string }) {
           they see, then come back here to return to your admin session.
         </p>
         <div className="flex gap-2">
-          <Button asChild variant="outline" className="flex-1">
-            <a href={pwaUrl} target="_blank" rel="noreferrer">
-              Open app
-            </a>
-          </Button>
+          {pwaUrl && (
+            <Button asChild variant="outline" className="flex-1">
+              <a href={pwaUrl} target="_blank" rel="noreferrer">
+                Open app
+              </a>
+            </Button>
+          )}
           <Button
             className="flex-1"
             disabled={busy}

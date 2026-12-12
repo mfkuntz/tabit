@@ -60,6 +60,7 @@ import { CURATED_CURRENCIES, getCurrency } from "shared";
 import { useBustCache } from "@/lib/use-bust-cache";
 import { getSupportedIanaTimeZones } from "@/lib/iana-timezones";
 import { friendTokenQuery, preferencesQuery } from "@/lib/queries";
+import { runtimeEnv } from "@/lib/runtime-env";
 import { ConnectedAppsSection } from "./connected-apps-section";
 
 const USERNAME_REGEX = /^[a-zA-Z0-9_]{5,12}$/;
@@ -628,7 +629,7 @@ function PushNotificationsSection() {
   const [testLoading, setTestLoading] = useState(false);
   const [testTabInviteLoading, setTestTabInviteLoading] = useState(false);
   const [resubscribeLoading, setResubscribeLoading] = useState(false);
-  const vapidKey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
+  const vapidKey = runtimeEnv("VITE_VAPID_PUBLIC_KEY");
 
   useEffect(() => {
     if (!vapidKey || !("serviceWorker" in navigator)) return;

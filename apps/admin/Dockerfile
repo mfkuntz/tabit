@@ -45,6 +45,10 @@ FROM nginxinc/nginx-unprivileged:1.27-alpine AS prod
 COPY apps/admin/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/apps/admin/dist /usr/share/nginx/html
 
+# Public settings that can be overridden when the container starts.
+ENV RUNTIME_CONFIG_KEYS="VITE_API_URL NEXT_PUBLIC_PWA_URL"
+COPY --chmod=755 docker/runtime-config.sh /docker-entrypoint.d/30-runtime-config.sh
+
 EXPOSE 3004
 
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \

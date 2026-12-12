@@ -1,9 +1,10 @@
 import { ORPCError } from "@orpc/client";
 import { authClient } from "@/lib/auth-client";
+import { runtimeEnv } from "@/lib/runtime-env";
 import { orpcClient } from "@/src/lib/orpc-client";
 
 export function getApiUrl(): string {
-  const base = import.meta.env.VITE_API_URL;
+  const base = runtimeEnv("VITE_API_URL");
   return base ?? "http://localhost:3001";
 }
 

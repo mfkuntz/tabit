@@ -50,6 +50,10 @@ FROM nginxinc/nginx-unprivileged:1.27-alpine AS prod
 COPY apps/pwa/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/apps/pwa/dist /usr/share/nginx/html
 
+# Public settings that can be overridden when the container starts.
+ENV RUNTIME_CONFIG_KEYS="VITE_API_URL VITE_REALTIME_URL VITE_VAPID_PUBLIC_KEY NEXT_PUBLIC_PWA_URL NEXT_PUBLIC_DONATE_URL"
+COPY --chmod=755 docker/runtime-config.sh /docker-entrypoint.d/30-runtime-config.sh
+
 # Archive of previous builds' hashed assets (mount a volume here to keep them
 # across deploys). Owned by the unprivileged nginx user so the entrypoint
 # script can write it.
