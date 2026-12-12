@@ -27,7 +27,7 @@ services:
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
       - VITE_API_URL=${VITE_API_URL:-https://api.tabit.in}
       - BETTER_AUTH_COOKIE_DOMAIN=${BETTER_AUTH_COOKIE_DOMAIN:-.tabit.in}
-      - BETTER_AUTH_TRUSTED_ORIGINS=${BETTER_AUTH_TRUSTED_ORIGINS:-https://app.tabit.in}
+      - BETTER_AUTH_TRUSTED_ORIGINS=${BETTER_AUTH_TRUSTED_ORIGINS:-https://app.tabit.in,https://wrk.tabit.in}
       - NEXT_PUBLIC_ADMIN_URL=${NEXT_PUBLIC_ADMIN_URL:-https://admin.tabit.in}
       - ADMIN_EMAILS=${ADMIN_EMAILS}
       - WORKERS_HEALTH_URL=${WORKERS_HEALTH_URL:-http://workers:3002/health}
@@ -74,6 +74,8 @@ services:
       - CORS_ORIGIN=${CORS_ORIGIN:-https://app.tabit.in}
       - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY}
       - VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY}
+      - VAPID_SUBJECT=${VAPID_SUBJECT:-mailto:support@tabit.in}
+      - NEXT_PUBLIC_ADMIN_URL=${NEXT_PUBLIC_ADMIN_URL:-https://admin.tabit.in}
       - NEXT_PUBLIC_PWA_URL=${NEXT_PUBLIC_PWA_URL}
       - NEXT_PUBLIC_WEB_URL=${NEXT_PUBLIC_WEB_URL}
       - APP_URL=${APP_URL}

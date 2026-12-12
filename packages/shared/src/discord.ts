@@ -1,4 +1,9 @@
-const AVATAR_URL = "https://app.tabit.in/icon-192x192.png";
+/** The PWA's icon; undefined (webhook's own avatar) without a public PWA URL. */
+function getAvatarUrl(): string | undefined {
+  const pwaUrl = process.env.NEXT_PUBLIC_PWA_URL;
+  if (!pwaUrl?.startsWith("https://")) return undefined;
+  return `${pwaUrl.replace(/\/$/, "")}/icon-192x192.png`;
+}
 
 export function sendDiscordWebhook(content: string): void {
   const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
@@ -7,7 +12,7 @@ export function sendDiscordWebhook(content: string): void {
   const body = {
     content,
     username: "Tab",
-    avatar_url: AVATAR_URL,
+    avatar_url: getAvatarUrl(),
   };
 
   fetch(webhookUrl, {
