@@ -5,8 +5,10 @@
  * inputs/outputs are supported (no Date/BigInt/Map meta decoding).
  */
 
+import { runtimeEnv } from "./runtime-env";
+
 function getApiBase(): string {
-  const base = import.meta.env.VITE_API_URL ?? "";
+  const base = runtimeEnv("VITE_API_URL") ?? "";
   if (!base) return "";
   return base.replace(/\/$/, "");
 }

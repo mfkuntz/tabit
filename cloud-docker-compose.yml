@@ -2,6 +2,7 @@
 # Domains: api.tabit.in, app.tabit.in, wrk.tabit.in, admin.tabit.in
 # Set secrets via Doppler (DOPPLER_TOKEN_* per service) or Dokploy env sync.
 # PWA/admin: DOPPLER_TOKEN_PWA / DOPPLER_TOKEN_ADMIN are build args (static Vite bundles); api/workers use tokens at runtime.
+# PWA/admin public URLs can also be set at runtime (docker/runtime-config.sh), which wins over the baked values.
 # Images use BuildKit cache mounts (Docker 23+ / BuildKit enabled by default).
 
 x-logging: &default-logging
@@ -26,7 +27,7 @@ services:
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
       - VITE_API_URL=${VITE_API_URL:-https://api.tabit.in}
       - BETTER_AUTH_COOKIE_DOMAIN=${BETTER_AUTH_COOKIE_DOMAIN:-.tabit.in}
-      - BETTER_AUTH_TRUSTED_ORIGINS=${BETTER_AUTH_TRUSTED_ORIGINS:-https://app.tabit.in}
+      - BETTER_AUTH_TRUSTED_ORIGINS=${BETTER_AUTH_TRUSTED_ORIGINS:-https://app.tabit.in,https://wrk.tabit.in}
       - NEXT_PUBLIC_ADMIN_URL=${NEXT_PUBLIC_ADMIN_URL:-https://admin.tabit.in}
       - ADMIN_EMAILS=${ADMIN_EMAILS}
       - WORKERS_HEALTH_URL=${WORKERS_HEALTH_URL:-http://workers:3002/health}
@@ -73,6 +74,8 @@ services:
       - CORS_ORIGIN=${CORS_ORIGIN:-https://app.tabit.in}
       - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY}
       - VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY}
+      - VAPID_SUBJECT=${VAPID_SUBJECT:-mailto:support@tabit.in}
+      - NEXT_PUBLIC_ADMIN_URL=${NEXT_PUBLIC_ADMIN_URL:-https://admin.tabit.in}
       - NEXT_PUBLIC_PWA_URL=${NEXT_PUBLIC_PWA_URL}
       - NEXT_PUBLIC_WEB_URL=${NEXT_PUBLIC_WEB_URL}
       - APP_URL=${APP_URL}
@@ -109,6 +112,13 @@ services:
         - DOPPLER_TOKEN=${DOPPLER_TOKEN_PWA}
         - TURBO_TEAM=${TURBO_TEAM}
         - TURBO_TOKEN=${TURBO_TOKEN}
+    environment:
+      # Optional runtime overrides (public values); empty keeps the baked value.
+      - VITE_API_URL=${VITE_API_URL:-}
+      - VITE_REALTIME_URL=${VITE_REALTIME_URL:-}
+      - VITE_VAPID_PUBLIC_KEY=${VITE_VAPID_PUBLIC_KEY:-}
+      - NEXT_PUBLIC_PWA_URL=${NEXT_PUBLIC_PWA_URL:-}
+      - NEXT_PUBLIC_DONATE_URL=${NEXT_PUBLIC_DONATE_URL:-}
     volumes:
       # Previous builds' /assets so installed PWAs on an older build don't 404.
       - pwa-assets:/var/cache/tab-assets
@@ -130,6 +140,9 @@ services:
         - NEXT_PUBLIC_ADMIN_URL=${NEXT_PUBLIC_ADMIN_URL:-https://admin.tabit.in}
         - TURBO_TEAM=${TURBO_TEAM}
         - TURBO_TOKEN=${TURBO_TOKEN}
+    environment:
+      - VITE_API_URL=${VITE_API_URL:-}
+      - NEXT_PUBLIC_PWA_URL=${NEXT_PUBLIC_PWA_URL:-}
     expose:
       - "3004"
     networks:

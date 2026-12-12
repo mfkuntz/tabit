@@ -22,8 +22,14 @@ if (import.meta.env.DEV) {
   self.__WB_DISABLE_DEV_LOGS = true;
 }
 
+// Same runtime config as the page. The browser stores it with this worker and
+// re-checks it on update(), so a config change ships like a new build. Dev
+// serves a module worker, which has no importScripts.
+if (!import.meta.env.DEV) importScripts("/config.js");
+
 const PERIODIC_SYNC_TAG = "check-notifications";
 const OFFLINE_SYNC_TAG = "sync-offline-mutations";
+const CONFIG_TIMEOUT_MS = 2_000;
 
 clientsClaim();
 
@@ -42,6 +48,27 @@ const allowlist = import.meta.env.DEV ? [/^\/$/] : undefined;
 const denylist = [/^\/rpc(\/|$)/, /^\/api\//, /^\/healthz$/];
 const handler = createHandlerBoundToURL("/index.html");
 registerRoute(new NavigationRoute(handler, { allowlist, denylist }));
+
+// Config is never precached (it can change without a new build). Prefer the
+// server's copy; offline or on a stalled connection, answer with this worker's.
+registerRoute(
+  ({ url }) =>
+    url.origin === self.location.origin && url.pathname === "/config.js",
+  async ({ request }) => {
+    try {
+      const response = await fetch(request, {
+        signal: AbortSignal.timeout(CONFIG_TIMEOUT_MS),
+      });
+      if (response.ok) return response;
+    } catch {
+      // fall through
+    }
+    return new Response(
+      `self.__TAB_ENV__ = ${JSON.stringify(globalThis.__TAB_ENV__ ?? {})};`,
+      { headers: { "Content-Type": "application/javascript" } },
+    );
+  },
+);
 
 // Inter is self-hosted. Latin subsets are precached; other unicode-range
 // subsets (Cyrillic, Greek, …) are fetched on demand and kept, since their

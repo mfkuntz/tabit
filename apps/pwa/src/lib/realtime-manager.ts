@@ -1,8 +1,9 @@
 import { io, type Socket } from "socket.io-client";
 import type { NotificationPayload } from "models";
+import { runtimeEnv } from "@/lib/runtime-env";
 
 const configuredRealtimeUrl =
-  import.meta.env.VITE_REALTIME_URL ?? "http://localhost:3002";
+  runtimeEnv("VITE_REALTIME_URL") ?? "http://localhost:3002";
 
 export type ConnectionState =
   | "disconnected"

@@ -1,0 +1,91 @@
+# Builds the api, workers, pwa and admin images and pushes them to GHCR as
+# ghcr.io/<owner>/<repo>-<service>.
+#
+# Security: runs only for code already on main. Do not add pull_request,
+# pull_request_target, workflow_run or issue triggers here. The only credential
+# is the job's own GITHUB_TOKEN; images need no build-time secrets, so never
+# pass any as build args (they are recorded in the public provenance).
+name: Publish images
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+# One publish at a time, never cancelled halfway.
+concurrency:
+  group: publish-images
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ${{ matrix.service }}
+    # workflow_dispatch can be started from any branch; only main may publish.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        service: [api, workers, pwa, admin]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository }}-${{ matrix.service }}
+          flavor: latest=false
+          tags: type=sha,format=long
+          labels: |
+            org.opencontainers.image.title=${{ github.event.repository.name }}-${{ matrix.service }}
+
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: apps/${{ matrix.service }}/Dockerfile
+          platforms: linux/amd64
+          pull: true
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,scope=${{ matrix.service }},mode=max
+
+  # Move `latest` only once every image built, so it always names a matching set.
+  promote:
+    name: Tag latest
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    steps:
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Point latest at this commit
+        run: |
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for service in api workers pwa admin; do
+            docker buildx imagetools create \
+              --tag "$repo-$service:latest" \
+              "$repo-$service:sha-$GITHUB_SHA"
+          done

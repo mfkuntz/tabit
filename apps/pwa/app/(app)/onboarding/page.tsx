@@ -11,6 +11,7 @@ import { authClient } from "@/lib/auth-client";
 import { api } from "@/lib/api-client";
 import { needsProfileSetup } from "@/lib/profile";
 import { zodFieldErrors } from "@/lib/form-zod";
+import { runtimeEnv } from "@/lib/runtime-env";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -127,7 +128,7 @@ export function OnboardingPage() {
     (s) => s.errorMap.onSubmit?.form,
   );
 
-  const vapidKey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
+  const vapidKey = runtimeEnv("VITE_VAPID_PUBLIC_KEY");
 
   useEffect(() => {
     setPlatform(getPlatform());

@@ -15,11 +15,22 @@ function log(
   otelLog(level, `${LOG_PREFIX} ${msg}`, data);
 }
 
+const appBaseUrl =
+  process.env.NEXT_PUBLIC_PWA_URL ??
+  process.env.NEXT_PUBLIC_WEB_URL ??
+  process.env.APP_URL ??
+  "https://localhost:3003";
+
+// Contact for push services (RFC 8292): a mailto: or https: URL.
+const vapidSubject =
+  process.env.VAPID_SUBJECT ||
+  (appBaseUrl.startsWith("https://") ? appBaseUrl : "https://localhost:3003");
+
 const vapidPublicKey = process.env.VAPID_PUBLIC_KEY;
 const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY;
 if (vapidPublicKey && vapidPrivateKey) {
   webpush.setVapidDetails(
-    "mailto:support@tabit.in",
+    vapidSubject,
     vapidPublicKey,
     vapidPrivateKey,
   );
@@ -27,12 +38,6 @@ if (vapidPublicKey && vapidPrivateKey) {
 } else {
   log("warn", "VAPID keys not configured, push notifications disabled");
 }
-
-const appBaseUrl =
-  process.env.NEXT_PUBLIC_PWA_URL ??
-  process.env.NEXT_PUBLIC_WEB_URL ??
-  process.env.APP_URL ??
-  "https://localhost:3003";
 
 export function getPushTitle(payload: {
   type: string;
